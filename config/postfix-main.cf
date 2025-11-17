@@ -1,0 +1,30 @@
+# Local dev only
+myhostname = mail.localhost
+mydomain = localhost
+myorigin = $mydomain
+
+# Accept mail from localhost and Docker network
+inet_interfaces = all
+mynetworks = 127.0.0.0/8 [::1]/128 172.18.0.0/16 172.22.0.0/16
+
+# Only accept local recipients - use virtual domains only
+relay_domains = mail.localhost
+virtual_mailbox_domains = mail.localhost
+virtual_mailbox_base = /var/mail
+virtual_mailbox_maps = hash:/etc/postfix/relay_recipients
+virtual_uid_maps = static:5000
+virtual_gid_maps = static:5000
+mydestination = localhost
+smtpd_recipient_restrictions =
+    reject_non_fqdn_recipient,
+    reject_unknown_recipient_domain,
+    check_recipient_access hash:/etc/postfix/local_domains,
+    reject_unauth_destination,
+    permit_mynetworks
+
+# Enable SASL auth for Roundcube
+smtpd_sasl_auth_enable = yes
+smtpd_sasl_type = dovecot
+smtpd_sasl_path = /dev/shm/sasl-auth.sock
+smtpd_sasl_security_options = noanonymous
+smtpd_sasl_local_domain = $myhostname

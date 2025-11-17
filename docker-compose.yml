@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  mailserver:
+    image: "docker.io/mailserver/docker-mailserver:latest"
+    container_name: "mailserver-local"
+    hostname: "mail"
+    domainname: "localhost"
+    env_file:
+      - .env
+    ports:
+      - "25:25"     # SMTP internal
+      - "587:587"   # Submission
+      - "143:143"   # IMAP
+    volumes:
+      - maildata:/var/mail
+      - mailstate:/var/mail-state
+      - ./config:/tmp/docker-mailserver
+      - ./config/dovecot.cf:/etc/dovecot/conf.d/99-custom.conf:ro
+      - ./config/local_domains:/etc/postfix/local_domains:ro
+      - ./config/relay_recipients:/etc/postfix/relay_recipients:ro
+      - ./config/postfix-main.cf:/etc/postfix/main.cf:ro
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
+
+  roundcube:
+    image: roundcube/roundcubemail:latest
+    container_name: roundcube
+    depends_on:
+      - mailserver
+    ports:
+      - "8888:80"
+    environment:
+      ROUNDCUBEMAIL_DEFAULT_HOST: "mailserver"
+      ROUNDCUBEMAIL_SMTP_SERVER: "mailserver"
+      ROUNDCUBEMAIL_SMTP_PORT: 25
+      ROUNDCUBEMAIL_SMTP_USER: ""
+      ROUNDCUBEMAIL_SMTP_PASS: ""
+      ROUNDCUBEMAIL_SMTP_AUTH_TYPE: ""
+    volumes:
+      - roundcube_data:/var/www/html
+      - ./config/roundcube-config.php:/var/www/html/config/config.local.inc.php:ro
+    restart: unless-stopped
+
+volumes:
+  maildata:
+  mailstate:
+  roundcube_data:

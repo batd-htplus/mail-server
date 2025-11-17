@@ -1,0 +1,12 @@
+{
+    "name": "mail-server-test",
+    "version": "1.0.0",
+    "description": "Test script for local mail server using nodemailer",
+    "main": "test-mail.js",
+    "scripts": {
+        "test": "node test-mail.js"
+    },
+    "dependencies": {
+        "nodemailer": "^6.9.7"
+    }
+}
